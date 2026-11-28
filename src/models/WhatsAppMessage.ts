@@ -70,6 +70,8 @@ const whatsAppMessageSchema = new mongoose.Schema({
   },
   // SMS backup sent after this WhatsApp message failed (sent at most once).
   smsFallbackAt: { type: Date, default: null },
+  // Set when the guest taps an "Acknowledged" quick-reply button on this message.
+  acknowledgedAt: { type: Date, default: null },
   smsFallbackStatus: { type: String, default: null },
   smsFallbackError: { type: String, default: null }
 }, {

@@ -823,6 +823,10 @@ const samePhone = (a: unknown, b: unknown) => {
   return x.length >= 7 && x === phoneTail(b);
 };
 
+/** True for an "Acknowledged" / "Acknowledge" quick-reply tap (text or button ID). */
+const isAcknowledgementTap = (text: string, payload: string) =>
+  /^\s*acknowledg/i.test(text) || /^\s*ack(nowledg\w*)?\s*$/i.test(payload);
+
 const statusFromButtonText = (text: string): AttendanceStatus | null => {
   const t = text.toLowerCase();
   if (/\b(unable|not|no|decline|can'?t|cannot|regret)\b/.test(t)) return "no";
@@ -846,6 +850,37 @@ export const respondFromWhatsAppButton = async (
   if (!payload && !buttonText) return null;
 
   const sender = body?.WaId || body?.From || "";
+
+  // "Acknowledged" quick reply: no RSVP answer and no auto-reply (the tap
+  // itself shows in the chat). Only stamp the message it answered, so the
+  // WhatsApp Status report shows who acknowledged.
+  if (isAcknowledgementTap(buttonText, payload)) {
+    const repliedSid = String(body?.OriginalRepliedMessageSid || "").trim();
+    try {
+      const sent: any = repliedSid
+        ? await WhatsAppMessage.findOne({ providerMessageId: repliedSid })
+            .select({ phoneNumber: 1, acknowledgedAt: 1 })
+            .lean()
+        : null;
+      if (sent && (!sent.phoneNumber || samePhone(sent.phoneNumber, sender))) {
+        if (!sent.acknowledgedAt) {
+          await WhatsAppMessage.updateOne(
+            { _id: sent._id, acknowledgedAt: null },
+            { $set: { acknowledgedAt: new Date() } },
+          );
+        }
+        console.log("[WhatsAppButton] Acknowledged", { messageId: String(sent._id), repliedSid });
+      } else {
+        console.warn("[WhatsAppButton] Acknowledged tap not matched to a sent message", {
+          repliedSid: repliedSid || null,
+        });
+      }
+    } catch (error) {
+      console.error("[WhatsAppButton] acknowledge error", error);
+    }
+    return null;
+  }
+
   // The Button ID may be the bare variable or the full respond URL around it.
   const match = /^(?:\S*\/)?([^/?\s]+)\?status=(yes|no)$/.exec(payload);
   const status: AttendanceStatus | null =

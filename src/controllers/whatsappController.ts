@@ -317,6 +317,7 @@ export const getWhatsAppStatus = async (req: Request, res: Response) => {
         deliveredAt: msg.deliveredAt,
         readAt: msg.readAt,
         errorMessage: msg.errorMessage,
+        acknowledgedAt: msg.acknowledgedAt || null,
       })),
     });
 
