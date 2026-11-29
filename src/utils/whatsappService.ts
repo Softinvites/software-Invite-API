@@ -648,6 +648,8 @@ interface Guest {
    *  project a subset of guest fields MUST carry this through, or the variable
    *  silently renders "TBA". */
   TableNo?: string;
+  /** Guest.others — feeds the guest_others template variable. */
+  others?: string;
 }
 
 interface EventData {
@@ -1246,6 +1248,7 @@ class WhatsAppService {
       eventName: eventData.name,
       location: (eventData as any).location || (eventData as any).venue || 'TBA',
       tableNo: guest.TableNo || null,
+      others: guest.others || null,
       eventDate: eventData.date || 'TBA',
       passUrl: qrCodeUrl,
       eventIv: eventData.iv || null,

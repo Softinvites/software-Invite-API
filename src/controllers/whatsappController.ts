@@ -88,6 +88,7 @@ export const sendBulkWhatsApp = async (req: Request, res: Response) => {
       // why bulk sends from the guest page rendered "Table: TBA" even for
       // guests that had a table assigned.
       TableNo: g.TableNo,
+      others: g.others,
     }));
 
     const eventData = {
@@ -199,6 +200,7 @@ export const sendSingleWhatsApp = async (req: Request, res: Response) => {
       eventName: eventDoc.name,
       location: eventDoc.location || 'TBA',
       tableNo: (guest as any).TableNo || null,
+      others: (guest as any).others || null,
       eventDate: eventDoc.date || 'TBA',
       passUrl,
       eventIv: eventDoc.iv || null,

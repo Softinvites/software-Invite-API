@@ -346,6 +346,7 @@ const buildTemplateParams = ({
   eventName,
   location,
   tableNo,
+  others,
   eventDate,
   passUrl,
   eventIv,
@@ -358,6 +359,7 @@ const buildTemplateParams = ({
   eventName: string;
   location?: string | null;
   tableNo?: string | null;
+  others?: string | null;
   eventDate?: string | null;
   passUrl?: string | null;
   eventIv?: string | null;
@@ -379,6 +381,7 @@ const buildTemplateParams = ({
         eventName: eventName || "Our Event",
         location: location || "TBA",
         tableNo: tableNo || null,
+        others: others || null,
         dateLabel,
         timeLabel,
         signoff: eventName || "SoftInvites",
@@ -947,6 +950,7 @@ export const handler = async (event: any) => {
               eventName: eventDoc.name,
               location: eventDoc.location || "TBA",
               tableNo: (guest as any).TableNo || null,
+              others: (guest as any).others || null,
               eventDate: eventDoc.date || "TBA",
               passUrl: qrCodeUrl,
               eventIv: eventDoc.iv || null,

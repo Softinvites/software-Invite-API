@@ -527,6 +527,7 @@ const buildSchedulerWhatsAppTemplateParams = ({
         recipientName: rsvp?.guestName || "Guest",
         eventName: event?.name || "Our Event",
         location: event?.location || "TBA",
+        others: rsvp?.others || null,
         dateLabel,
         timeLabel,
         signoff: event?.name || "SoftInvites",

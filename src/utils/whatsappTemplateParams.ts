@@ -741,6 +741,8 @@ type BuildParamsArgs = {
   /** Guest.TableNo. Only consumed by DB-stored templates that declare a
    *  guest_table_no variable; the hardcoded templates below ignore it. */
   tableNo?: string | null;
+  /** Optional "Others" field; consumed by the guest_others variable. */
+  others?: string | null;
   eventDate?: string | null;
   passUrl?: string | null;
   signoff?: string | null;
@@ -756,6 +758,7 @@ export const buildWhatsAppTemplateParams = ({
   eventName,
   location,
   tableNo,
+  others,
   eventDate,
   passUrl,
   signoff,
@@ -779,6 +782,7 @@ export const buildWhatsAppTemplateParams = ({
         eventName,
         location,
         tableNo,
+        others,
         dateLabel,
         timeLabel,
         signoff,

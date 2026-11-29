@@ -526,6 +526,7 @@ export const processPendingSchedules = async (
           const templateParams = buildWhatsAppTemplateParams({
             templateName,
             recipientName: rsvp.guestName || "Guest",
+            others: (rsvp as any).others || null,
             eventName: event.name || "Our Event",
             location: event.location || "TBA",
             eventDate: event.date || "TBA",

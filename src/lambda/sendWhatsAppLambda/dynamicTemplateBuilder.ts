@@ -9,6 +9,7 @@ export const AUTO_SOURCES = [
   "event_time",
   "event_venue",
   "guest_table_no",
+  "guest_others",
   "event_signoff",
   "event_iv",
   "header_media_path",
@@ -37,6 +38,8 @@ export type AutoContext = {
   location?: string | null;
   /** Guest.TableNo — per-guest, unlike every other field here. */
   tableNo?: string | null;
+  /** Optional free-text "Others" field of the guest / RSVP. */
+  others?: string | null;
   dateLabel?: string | null;
   timeLabel?: string | null;
   signoff?: string | null;
@@ -121,6 +124,9 @@ export const resolveAutoSourceValue = (
     case "guest_table_no":
       // Never return "" — Twilio/Meta reject empty template parameters.
       return ctx.tableNo || "TBA";
+    case "guest_others":
+      // Meta rejects line breaks, tabs and long runs of spaces in a variable.
+      return String(ctx.others ?? "").replace(/\s+/g, " ").trim();
     case "event_signoff":
       return ctx.signoff || ctx.eventName || "SoftInvites";
     case "event_iv":
@@ -199,6 +205,7 @@ export const resolveExternalFormUrl = (
 export const ALWAYS_LOCKED_AUTO_SOURCES = new Set<string>([
   "guest_name",
   "guest_table_no",
+  "guest_others",
   "event_iv",
   "header_media_path",
   "qr_pass_url",
@@ -278,7 +285,9 @@ export const buildDynamicTemplateParams = (
       : "";
 
     if (isEffectivelyLocked(def)) {
-      params[slot] = autoValue || def.defaultValue || "";
+      // "Others" is optional, but Twilio/Meta reject an empty variable.
+      const blank = def.autoSource === "guest_others" ? "-" : "";
+      params[slot] = autoValue || def.defaultValue || blank;
       return;
     }
 

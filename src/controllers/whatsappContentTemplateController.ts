@@ -485,9 +485,25 @@ export const updateContentTemplate = async (req: Request, res: Response) => {
         template.headerType === "media" ? template.headerMediaUrl || "" : "",
         ...(template.buttons || []).map((b: any) => b?.url || ""),
       ];
-      template.variableDefinitions = normalizeVariableDefinitions(
+      const nextDefinitions = normalizeVariableDefinitions(
         variableDefinitions,
         allVarSources,
+      );
+      // Variables used only in quick-reply button IDs (e.g. the RSVP Yes/No
+      // links) are not in the sources above; keep them as stored, otherwise
+      // editing any variable would silently drop them.
+      const kept = new Set(nextDefinitions.map((d) => d.index));
+      const preserved = ((template.variableDefinitions || []) as any[])
+        .filter((d) => d?.index && !kept.has(d.index))
+        .map((d) => ({
+          index: d.index,
+          label: d.label || "",
+          autoSource: d.autoSource || null,
+          locked: !!d.locked,
+          defaultValue: d.defaultValue || "",
+        }));
+      template.variableDefinitions = [...nextDefinitions, ...preserved].sort(
+        (a, b) => a.index - b.index,
       ) as any;
     }
     if (buttonUrlVariableIndex !== undefined) {

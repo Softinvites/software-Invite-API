@@ -9,6 +9,7 @@ export interface RSVPDocument extends Document {
   phone?: string | null;
   guestCount?: number | null;
   tag?: string | null;
+  others?: string | null;
   attendanceStatus: "pending" | "yes" | "no";
 }
 
@@ -21,6 +22,7 @@ const RSVPSchema = new Schema<RSVPDocument>(
     phone: { type: String, default: null },
     guestCount: { type: Number, default: 1, min: 1 },
     tag: { type: String, default: null, index: true },
+    others: { type: String, default: null },
     attendanceStatus: {
       type: String,
       enum: ["pending", "yes", "no"],

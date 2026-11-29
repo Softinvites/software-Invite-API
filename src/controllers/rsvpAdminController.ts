@@ -35,6 +35,9 @@ const normalizeTag = (value: any) => {
   return String(value).replace(/\s+/g, " ").trim();
 };
 
+const normalizeOthers = (value: any) =>
+  String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 500);
+
 const slugifyLinkTitle = (value: any) =>
   String(value || "")
     .trim()
@@ -164,6 +167,9 @@ function normalizeRow(obj: any) {
         1,
     ),
     tag: normalizeTag(obj["tag"] || obj["Tag"] || ""),
+    others: normalizeOthers(
+      obj["others"] || obj["Others"] || obj["OTHERS"] || obj["other"] || obj["Other"] || "",
+    ),
   };
 }
 
@@ -472,6 +478,7 @@ export const addRsvpGuest = async (req: Request, res: Response) => {
       phone: phone || null,
       guestCount,
       tag: tag || null,
+      others: normalizeOthers(req.body?.others) || null,
       attendanceStatus: "pending",
       source: "imported",
       isEditable: true,
@@ -537,6 +544,7 @@ export const importRsvpGuests = async (req: Request, res: Response) => {
           phone: row.phone || null,
           guestCount: normalizeGuestCount(row.guestCount, 1),
           tag: normalizeTag(row.tag) || null,
+          others: row.others || null,
           attendanceStatus: "pending",
           source: "imported",
           isEditable: true,
@@ -678,6 +686,10 @@ export const updateRsvpGuest = async (req: Request, res: Response) => {
     rsvp.phone = cleanedPhone || null;
     rsvp.guestCount = guestCount;
     rsvp.tag = tag || undefined;
+    // Only touched when sent, so clients unaware of the field never clear it.
+    if (req.body?.others !== undefined) {
+      (rsvp as any).others = normalizeOthers(req.body.others) || null;
+    }
 
     // Plus-ones are only touched when the request includes them, so older
     // clients that send guestCount alone behave exactly as before.
@@ -836,6 +848,7 @@ export const exportRsvpCsv = async (req: Request, res: Response) => {
       "submissionDate",
       ...questions.map((f: any) => String(f.label || f.id)),
       "plusOneChanges",
+      "others",
     ];
 
     const lines: string[] = [];
@@ -866,6 +879,7 @@ export const exportRsvpCsv = async (req: Request, res: Response) => {
           r.submissionDate ? new Date(r.submissionDate).toISOString() : "",
           ...questions.map((f: any) => answer(responses[f.id])),
           changes,
+          r.others || "",
         ]
           .map(escapeCsv)
           .join(","),
@@ -886,6 +900,7 @@ export const exportRsvpCsv = async (req: Request, res: Response) => {
             r.source || "",
             r.submissionDate ? new Date(r.submissionDate).toISOString() : "",
             ...questions.map(() => ""),
+            "",
             "",
           ]
             .map(escapeCsv)

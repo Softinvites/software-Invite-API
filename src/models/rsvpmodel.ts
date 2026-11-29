@@ -13,6 +13,7 @@ export interface RSVPDocument extends Document {
   phone?: string;
   guestCount: number;
   tag?: string;
+  others?: string | null;
   attendanceStatus: "pending" | "yes" | "no";
   comments?: string;
   responses?: Record<string, any>;
@@ -40,6 +41,8 @@ const RSVPSchema = new Schema<RSVPDocument>(
     phone: { type: String, required: false },
     guestCount: { type: Number, default: 1, min: 1 },
     tag: { type: String, default: null, index: true },
+    // Optional free text, usable in WhatsApp templates as "Others".
+    others: { type: String, default: null },
     attendanceStatus: {
       type: String,
       enum: ["pending", "yes", "no"],
