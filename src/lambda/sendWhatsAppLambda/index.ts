@@ -284,6 +284,12 @@ const normalizeHeaderMediaVariableValue = (
   }
 };
 
+/** The optional event time field, when set, wins over a time parsed from the date text. */
+const applyEventTime = <T extends { timeLabel: string }>(labels: T, eventTime?: string | null): T => {
+  const t = String(eventTime ?? "").replace(/\s+/g, " ").trim();
+  return t ? { ...labels, timeLabel: t } : labels;
+};
+
 const formatWhatsAppEventDateTime = (rawValue?: string | null) => {
   const fallbackTime = process.env.TWILIO_WHATSAPP_TIME_FALLBACK || "TBA";
 
@@ -348,6 +354,7 @@ const buildTemplateParams = ({
   tableNo,
   others,
   eventDate,
+  eventTime,
   passUrl,
   eventIv,
   headerValue,
@@ -361,13 +368,17 @@ const buildTemplateParams = ({
   tableNo?: string | null;
   others?: string | null;
   eventDate?: string | null;
+  eventTime?: string | null;
   passUrl?: string | null;
   eventIv?: string | null;
   headerValue?: string | null;
   templateVariables?: WhatsAppTemplateVariableOverrides | null;
   customDefinition?: VariableDefinition[] | null;
 }) => {
-  const { dateLabel, timeLabel } = formatWhatsAppEventDateTime(eventDate);
+  const { dateLabel, timeLabel } = applyEventTime(
+    formatWhatsAppEventDateTime(eventDate),
+    eventTime,
+  );
 
   // Data-driven path: if a DB-stored template definition was loaded (an
   // APPROVED Manager template exists for this name), build params from the
@@ -952,6 +963,7 @@ export const handler = async (event: any) => {
               tableNo: (guest as any).TableNo || null,
               others: (guest as any).others || null,
               eventDate: eventDoc.date || "TBA",
+              eventTime: (eventDoc as any).time || null,
               passUrl: qrCodeUrl,
               eventIv: eventDoc.iv || null,
               templateVariables: templateVariables || null,

@@ -23,6 +23,14 @@ import smsService from "../utils/smsService";
 import { RSVP } from "../models/rsvpmodel";
 import { clipSms, eventDetailLines } from "../utils/smsEventDetails";
 
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
+};
+
 const s3 = new S3Client({ region: process.env.AWS_REGION || "us-east-2" });
 
 const lambdaClient = new LambdaClient({ region: process.env.AWS_REGION });
@@ -148,7 +156,7 @@ export const addGuest = async (req: Request, res: Response): Promise<void> => {
     }
 
     const eventName = event.name;
-    const eventDate = event.date;
+    const eventDate = withEventTime(event.date, (event as any).time);
     const iv = event.iv;
 
     // Block duplicate names within the same event (case/space insensitive)
@@ -362,7 +370,7 @@ export const updateGuest = async (
     }
 
     const eventName = event.name;
-    const eventDate = event.date;
+    const eventDate = withEventTime(event.date, (event as any).time);
     const iv = event.iv;
     const targetEventId = (eventId as any) || guest.eventId;
 

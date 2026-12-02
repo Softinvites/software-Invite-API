@@ -14,6 +14,7 @@ interface EventDocument extends Document {
 const EventSchema = new Schema({
   name: { type: String, required: true },
   date: { type: String, required: true },
+  time: { type: String, default: null },
   location: { type: String, required: true },
   description: { type: String, required: true, trim: true, maxlength: 3000 },
   iv: { type: String, required: false }, 

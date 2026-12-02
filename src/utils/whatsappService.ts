@@ -658,6 +658,8 @@ interface EventData {
   venue?: string;
   location?: string;
   date?: string;
+  /** Optional event time field. */
+  time?: string;
   iv?: string;
 }
 
@@ -1250,6 +1252,7 @@ class WhatsAppService {
       tableNo: guest.TableNo || null,
       others: guest.others || null,
       eventDate: eventData.date || 'TBA',
+      eventTime: eventData.time || null,
       passUrl: qrCodeUrl,
       eventIv: eventData.iv || null,
       signoff: templateVariables?.["3"] || undefined, // optional, can be overridden later

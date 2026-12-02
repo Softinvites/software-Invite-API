@@ -122,7 +122,8 @@ const applyTemplateTokens = (html: string, event: any, rsvp: any) =>
   html
     .replace(/{{\s*guestName\s*}}/g, rsvp.guestName || "")
     .replace(/{{\s*eventName\s*}}/g, event.name || "")
-    .replace(/{{\s*eventDate\s*}}/g, event.date || "");
+    .replace(/{{\s*eventDate\s*}}/g, event.date || "")
+    .replace(/{{\s*eventTime\s*}}/g, event.time || "");
 
 const stripHtml = (value: string) =>
   value
@@ -346,6 +347,20 @@ const normalizeHeaderMediaVariableValue = (
   }
 };
 
+/** The optional event time field, when set, wins over a time parsed from the date text. */
+const applyEventTime = <T extends { timeLabel: string }>(labels: T, eventTime?: string | null): T => {
+  const t = String(eventTime ?? "").replace(/\s+/g, " ").trim();
+  return t ? { ...labels, timeLabel: t } : labels;
+};
+
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
+};
+
 const formatWhatsAppEventDateTime = (rawValue?: string | null) => {
   const fallbackTime = process.env.TWILIO_WHATSAPP_TIME_FALLBACK || "TBA";
   if (!rawValue) return { dateLabel: "TBA", timeLabel: fallbackTime };
@@ -411,8 +426,9 @@ const buildEventPassTemplateParams = ({
   passUrl?: string;
   headerValue?: string | null;
 }) => {
-  const { dateLabel, timeLabel } = formatWhatsAppEventDateTime(
-    event?.date || "",
+  const { dateLabel, timeLabel } = applyEventTime(
+    formatWhatsAppEventDateTime(event?.date || ""),
+    event?.time,
   );
   const passUrlVariableIndex = getPassUrlVariableIndex();
   const minLength = Math.max(8, passUrlVariableIndex);
@@ -451,8 +467,9 @@ const buildWeddingInviteTemplateParams = ({
   passUrl?: string;
   templateVariables?: WhatsAppTemplateVariableOverrides | null;
 }) => {
-  const { dateLabel, timeLabel } = formatWhatsAppEventDateTime(
-    event?.date || "",
+  const { dateLabel, timeLabel } = applyEventTime(
+    formatWhatsAppEventDateTime(event?.date || ""),
+    event?.time,
   );
 
   // Normalize the header media (variable 10) – extract just the path after the bucket domain
@@ -513,8 +530,9 @@ const buildSchedulerWhatsAppTemplateParams = ({
   templateVariables?: WhatsAppTemplateVariableOverrides | null;
   customDefinition?: VariableDefinition[] | null;
 }) => {
-  const { dateLabel, timeLabel } = formatWhatsAppEventDateTime(
-    event?.date || "",
+  const { dateLabel, timeLabel } = applyEventTime(
+    formatWhatsAppEventDateTime(event?.date || ""),
+    event?.time,
   );
 
   // Data-driven path: an approved Manager template (customDefinition) wins,
@@ -825,7 +843,7 @@ const buildScheduleEmailHtml = async (
       <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
         <div style="background:${headerBg};padding:24px 20px;text-align:center;color:#fff;">
           <h1 style="margin:0 0 6px 0;font-size:22px;">${event.name}</h1>
-          <p style="margin:0;font-size:14px;">${event.date}</p>
+          <p style="margin:0;font-size:14px;">${withEventTime(event.date, event.time)}</p>
         </div>
         <div style="padding:24px 20px;">
           ${inlineImageUrl ? `<div style="margin:0 0 20px 0;text-align:center;"><img src="${escapeAttr(inlineImageUrl)}" alt="Invitation" style="display:block;width:100%;max-width:600px;height:auto;margin:0 auto;border-radius:12px;border:0;" /></div>` : ""}

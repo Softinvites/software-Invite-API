@@ -102,9 +102,18 @@ const renderInvitationOnlyEmail = (event: any, guestName: string) => {
   return (invitationTemplateCache || "")
     .replace(/{{eventName}}/g, event.name || "")
     .replace(/{{eventDate}}/g, event.date || "")
+    .replace(/{{eventTime}}/g, event.time || "")
     .replace(/{{guestName}}/g, guestName || "Guest")
     .replace(/{{headerBg}}/g, headerBg)
     .replace(/{{message}}/g, message);
+};
+
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
 };
 
 const resolveInitialRsvpSubject = (event: any) => {
@@ -239,7 +248,7 @@ function buildRsvpEmailHtml(
       <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
         <div style="background:${headerBg};padding:24px 20px;text-align:center;color:#fff;">
           <h1 style="margin:0 0 6px 0;font-size:22px;">${event.name}</h1>
-          <p style="margin:0;font-size:14px;">${event.date}</p>
+          <p style="margin:0;font-size:14px;">${withEventTime(event.date, event.time)}</p>
         </div>
         <div style="padding:24px 20px;">
           <p style="font-size:15px;margin:0 0 16px 0;">Dear ${guestName},</p>

@@ -675,6 +675,12 @@ const resolveEventPassHeaderValue = ({
   return eventName || "Our Event";
 };
 
+/** The optional event time field, when set, wins over a time parsed from the date text. */
+const applyEventTime = <T extends { timeLabel: string }>(labels: T, eventTime?: string | null): T => {
+  const t = String(eventTime ?? "").replace(/\s+/g, " ").trim();
+  return t ? { ...labels, timeLabel: t } : labels;
+};
+
 export const formatWhatsAppEventDateTime = (rawValue?: string | null) => {
   const fallbackTime = process.env.TWILIO_WHATSAPP_TIME_FALLBACK || "TBA";
 
@@ -744,6 +750,8 @@ type BuildParamsArgs = {
   /** Optional "Others" field; consumed by the guest_others variable. */
   others?: string | null;
   eventDate?: string | null;
+  /** Optional event time field; overrides a time parsed from eventDate. */
+  eventTime?: string | null;
   passUrl?: string | null;
   signoff?: string | null;
   headerValue?: string | null;
@@ -760,6 +768,7 @@ export const buildWhatsAppTemplateParams = ({
   tableNo,
   others,
   eventDate,
+  eventTime,
   passUrl,
   signoff,
   headerValue,
@@ -767,7 +776,10 @@ export const buildWhatsAppTemplateParams = ({
   templateVariables,
   customDefinition,
 }: BuildParamsArgs): string[] => {
-  const { dateLabel, timeLabel } = formatWhatsAppEventDateTime(eventDate);
+  const { dateLabel, timeLabel } = applyEventTime(
+    formatWhatsAppEventDateTime(eventDate),
+    eventTime,
+  );
 
   // If the caller supplied a DB definition (an APPROVED Manager template was
   // found for this name), use the data-driven builder. This applies even when

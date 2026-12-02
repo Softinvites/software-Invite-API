@@ -488,6 +488,7 @@ export const sendWhatsAppBroadcast = async (req: Request, res: Response) => {
         eventName: event.name,
         location: event.location || "",
         eventDate: event.date || "",
+        eventTime: (event as any).time || null,
         passUrl,
         eventIv: event.iv || null,
       });
@@ -557,6 +558,7 @@ export const getRecommendedWhatsAppTemplateSamples = async (
         eventName: sampleEventName,
         location: sampleLocation,
         eventDate: sampleDate,
+        eventTime: (event as any).time || null,
         passUrl: samplePassUrl,
         signoff: sampleSignoff,
         headerValue: sampleHeader,
@@ -630,6 +632,7 @@ export const getRecommendedWhatsAppTemplateSamples = async (
           eventName: sampleEventName,
           location: sampleLocation,
           eventDate: sampleDate,
+          eventTime: (event as any).time || null,
           passUrl: samplePassUrl,
           signoff: sampleSignoff,
           headerValue: sampleHeader,

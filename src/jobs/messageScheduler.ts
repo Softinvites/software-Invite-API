@@ -92,11 +92,20 @@ const resolveAudienceFilter = (target: string, targetTag?: string | null) => {
   return {};
 };
 
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
+};
+
 const applyTemplateTokens = (html: string, event: any, rsvp: any) =>
   html
     .replace(/{{\s*guestName\s*}}/g, rsvp.guestName || "")
     .replace(/{{\s*eventName\s*}}/g, event.name || "")
-    .replace(/{{\s*eventDate\s*}}/g, event.date || "");
+    .replace(/{{\s*eventDate\s*}}/g, event.date || "")
+    .replace(/{{\s*eventTime\s*}}/g, (event as any).time || "");
 
 const stripHtml = (value: string) =>
   value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -312,7 +321,7 @@ const buildScheduleEmailHtml = async (
       <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);">
         <div style="background:${headerBg};padding:24px 20px;text-align:center;color:#fff;">
           <h1 style="margin:0 0 6px 0;font-size:22px;">${event.name}</h1>
-          <p style="margin:0;font-size:14px;">${event.date}</p>
+          <p style="margin:0;font-size:14px;">${withEventTime(event.date, (event as any).time)}</p>
         </div>
         <div style="padding:24px 20px;">
           ${inlineImageUrl ? `<div style="margin:0 0 20px 0;text-align:center;"><img src="${escapeAttr(inlineImageUrl)}" alt="Invitation" style="display:block;width:100%;max-width:600px;height:auto;margin:0 auto;border-radius:12px;border:0;" /></div>` : ""}
@@ -530,6 +539,7 @@ export const processPendingSchedules = async (
             eventName: event.name || "Our Event",
             location: event.location || "TBA",
             eventDate: event.date || "TBA",
+            eventTime: (event as any).time || null,
             passUrl,
             eventIv: eventIvForParams,
             headerValue: scheduleHeaderMediaUrl || null,

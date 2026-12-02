@@ -9,11 +9,20 @@ type Recipient = {
   email?: string;
 };
 
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
+};
+
 type EventPayload = {
   id: string;
   name: string;
   rsvpSubject?: string;
   date?: string;
+  time?: string;
   description?: string;
   rsvpMessage?: string;
   rsvpBgColor?: string;
@@ -102,7 +111,7 @@ export const handler = async (event: any) => {
           const noUrl = `${normalizedBaseUrl}/rsvp/respond/${recipient._id}?status=no`;
           const htmlContent = buildRsvpEmail({
             eventName: eventInfo.name,
-            eventDate: eventInfo.date,
+            eventDate: withEventTime(eventInfo.date, eventInfo.time),
             eventDescription: eventInfo.description,
             rsvpMessage: eventInfo.rsvpMessage,
             guestName: recipient.guestName,

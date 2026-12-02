@@ -96,6 +96,7 @@ export const sendBulkWhatsApp = async (req: Request, res: Response) => {
       name: eventDoc.name,
       location: eventDoc.location,
       date: eventDoc.date,
+      time: (eventDoc as any).time || undefined,
       iv: eventDoc.iv,
     };
 
@@ -202,6 +203,7 @@ export const sendSingleWhatsApp = async (req: Request, res: Response) => {
       tableNo: (guest as any).TableNo || null,
       others: (guest as any).others || null,
       eventDate: eventDoc.date || 'TBA',
+      eventTime: (eventDoc as any).time || null,
       passUrl,
       eventIv: eventDoc.iv || null,
       templateVariables: normalizeTemplateVariables(templateVariables) || undefined,

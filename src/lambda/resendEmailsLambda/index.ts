@@ -3,6 +3,15 @@ import { Guest } from "./guestmodel.js";
 import { Event } from "./eventmodel.js";
 import { invokeLambda } from "./lambdaUtils.js";
 import { buildInvitationEmail, versionedImageUrl } from "./buildInvitationEmail.js";
+
+/** Event date plus the optional event time field ("Date · Time"). */
+const withEventTime = (date: unknown, time: unknown) => {
+  const d = String(date ?? "").trim();
+  const t = String(time ?? "").replace(/\s+/g, " ").trim();
+  if (!t || d.toLowerCase().includes(t.toLowerCase())) return d;
+  return d ? `${d} \u00b7 ${t}` : t;
+};
+
 import { buildEventEmailFrom } from "./emailSender.js";
 
 const { EMAIL_LAMBDA_FUNCTION_NAME, ADMIN_EMAIL } = process.env;
@@ -104,7 +113,7 @@ export const handler = async (event: any) => {
                   fullname: guest.fullname,
                   message: guest.message || "You're invited!",
                   eventName: eventDoc.name,
-                  eventDate: eventDoc.date || "",
+                  eventDate: withEventTime(eventDoc.date, (eventDoc as any).time),
                   qrCodeCenterColor: guest.qrCodeCenterColor,
                   tableNo: (guest as any).TableNo,
                   finalQrUrl: finalQrUrl,
