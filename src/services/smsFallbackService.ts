@@ -1,5 +1,6 @@
 import { WhatsAppMessage } from "../models/WhatsAppMessage";
 import { Event } from "../models/eventmodel";
+import { clipSms, eventDetailLines } from "../utils/smsEventDetails";
 import { RSVP } from "../models/rsvpmodel";
 import { Guest } from "../models/guestmodel";
 import smsService from "../utils/smsService";
@@ -8,7 +9,6 @@ const API_BASE = "https://292x833w13.execute-api.us-east-2.amazonaws.com";
 const SITE_BASE = (process.env.FRONTEND_URL || "https://www.softinvite.com").replace(/\/$/, "");
 
 const firstName = (name?: string) => String(name || "").trim().split(/\s+/)[0] || "";
-const clip = (v: string, n: number) => (v.length > n ? `${v.slice(0, n - 1).trimEnd()}…` : v);
 
 /**
  * When Twilio reports a WhatsApp message as undelivered/failed, send the guest
@@ -36,7 +36,7 @@ export const sendSmsFallbackForWhatsApp = async (
   if (!original || original.smsFallbackAt || !original.phoneNumber) return;
 
   const event: any = await Event.findById(original.eventId)
-    .select({ name: 1, smsFallbackEnabled: 1 })
+    .select({ name: 1, date: 1, location: 1, smsFallbackEnabled: 1 })
     .lean();
   if (!event?.smsFallbackEnabled) return;
 
@@ -75,8 +75,13 @@ export const sendSmsFallbackForWhatsApp = async (
     }
 
     const action = rsvpId ? "Kindly RSVP here" : "Your access code";
-    const hi = firstName(guestName) ? `Dear ${firstName(guestName)}, ` : "";
-    const message = `${hi}you are invited to ${clip(String(event.name || "our event"), 60)}. ${action}: ${link}`;
+    const hi = firstName(guestName) ? `Dear ${clipSms(firstName(guestName), 30)}, ` : "";
+    const invited = `${hi}you are invited to ${clipSms(event.name || "our event", 60)}.`;
+    // Guest-page messages (access code) carry the event date and venue; the
+    // RSVP version is unchanged.
+    const message = rsvpId
+      ? `${invited} ${action}: ${link}`
+      : [invited, ...eventDetailLines(event), `${action}: ${link}`].join("\n");
 
     const result: any = await smsService.sendSms({
       to: original.phoneNumber,

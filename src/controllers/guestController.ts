@@ -21,6 +21,7 @@ import fetch from "node-fetch";
 import { createHash } from "node:crypto";
 import smsService from "../utils/smsService";
 import { RSVP } from "../models/rsvpmodel";
+import { clipSms, eventDetailLines } from "../utils/smsEventDetails";
 
 const s3 = new S3Client({ region: process.env.AWS_REGION || "us-east-2" });
 
@@ -1936,7 +1937,7 @@ export const sendGuestQrSms = async (req: Request, res: Response): Promise<void>
       res.status(400).json({ message: "Valid event ID is required" });
       return;
     }
-    const event: any = await Event.findById(eventId).select({ name: 1 }).lean();
+    const event: any = await Event.findById(eventId).select({ name: 1, date: 1, location: 1 }).lean();
     if (!event) {
       res.status(404).json({ message: "Event not found" });
       return;
@@ -1975,15 +1976,18 @@ export const sendGuestQrSms = async (req: Request, res: Response): Promise<void>
       return;
     }
 
-    const eventName = String(event.name || "our event").trim();
-    const shortEvent = eventName.length > 50 ? `${eventName.slice(0, 49).trimEnd()}…` : eventName;
+    const shortEvent = clipSms(event.name || "our event", 50);
+    const details = eventDetailLines(event);
     const buildMessage = (guest: any) => {
       const first = String(guest.fullname || "").trim().split(/\s+/)[0] || "";
-      const hi = first ? `Dear ${first}, ` : "";
+      const hi = first ? `Dear ${clipSms(first, 30)}, ` : "";
       return (
-        `${hi}your access pass for ${shortEvent} is ready. ` +
-        `Open your QR code: ${qrLinkFor(String(guest._id), SMS_QR_LINK_BASE)} ` +
-        `Show it at the entrance.`
+        [
+          `${hi}your access pass for ${shortEvent} is ready.`,
+          ...details,
+          `QR code: ${qrLinkFor(String(guest._id), SMS_QR_LINK_BASE)}`,
+          "Show it at the entrance.",
+        ].join("\n")
       );
     };
 
