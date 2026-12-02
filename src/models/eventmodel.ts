@@ -3,6 +3,8 @@ import { Schema, model, Document } from "mongoose";
 interface EventDocument extends Document {
   name: string;
   date: string;
+  /** Optional free-text start time, e.g. "6:00 PM". */
+  time?: string | null;
   location: string;
   description: string;
   iv: string;
@@ -90,6 +92,7 @@ const EventSchema = new Schema(
   {
     name: { type: String, required: true },
     date: { type: String, required: true },
+    time: { type: String, default: null },
     location: { type: String, required: true },
     description: { type: String, required: true, trim: true, maxlength: 3000 },
     iv: { type: String, required: false },

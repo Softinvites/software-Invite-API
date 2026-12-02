@@ -39,11 +39,15 @@ const looksLikeDate = (text: string) =>
   /\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b/.test(text) ||
   /\b\d{1,2}(:\d{2})?\s?(am|pm)\b/i.test(text);
 
-/** Lines such as "Date: Saturday, 9th January 2027" and "Venue: Eko Hotels". */
-export const eventDetailLines = (event: { date?: unknown; location?: unknown } | null | undefined) => {
+/** Lines such as "Date: Saturday, 9th January 2027", "Time: 6:00 PM" and "Venue: Eko Hotels". */
+export const eventDetailLines = (
+  event: { date?: unknown; time?: unknown; location?: unknown } | null | undefined,
+) => {
   const lines: string[] = [];
   const date = clipSms(event?.date, 60);
   if (date && looksLikeDate(date)) lines.push(`Date: ${date}`);
+  const time = clipSms(event?.time, 30);
+  if (time) lines.push(`Time: ${time}`);
   const venue = clipSms(event?.location, 80);
   if (venue) lines.push(`Venue: ${venue}`);
   return lines;

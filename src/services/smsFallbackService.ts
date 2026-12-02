@@ -36,7 +36,7 @@ export const sendSmsFallbackForWhatsApp = async (
   if (!original || original.smsFallbackAt || !original.phoneNumber) return;
 
   const event: any = await Event.findById(original.eventId)
-    .select({ name: 1, date: 1, location: 1, smsFallbackEnabled: 1 })
+    .select({ name: 1, date: 1, time: 1, location: 1, smsFallbackEnabled: 1 })
     .lean();
   if (!event?.smsFallbackEnabled) return;
 

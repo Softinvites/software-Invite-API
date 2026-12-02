@@ -501,6 +501,7 @@ export const createEvent = async (
     const {
       name,
       date,
+      time,
       location,
       description,
       ivUrl,
@@ -560,6 +561,7 @@ export const createEvent = async (
     const newEvent = await Event.create({
       name,
       date,
+      ...(normalizeEventTime(time) ? { time: normalizeEventTime(time) } : {}),
       location,
       description,
       iv: ivImageUrl, // will set/overwrite after upload if iv file included
@@ -646,6 +648,7 @@ export const createEvent = async (
       <ul>
         <li><strong>Name:</strong> ${name}</li>
         <li><strong>Date:</strong> ${date}</li>
+        ${normalizeEventTime(time) ? `<li><strong>Time:</strong> ${normalizeEventTime(time)}</li>` : ""}
         <li><strong>Location:</strong> ${location}</li>
       </ul>
       <p>Log in to view more details.</p>
@@ -701,12 +704,17 @@ const normalizeEmailSender = (mode: unknown, name: unknown) => {
   return { emailSenderMode: cleanMode, emailSenderName: cleanName };
 };
 
+/** Optional event start time: free text like the date field, kept short. */
+const normalizeEventTime = (value: unknown) =>
+  String(value ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+
 export const updateEvent = async (req: Request, res: Response) => {
   try {
     const {
       id,
       name,
       date,
+      time,
       location,
       description,
       ivUrl,
@@ -742,6 +750,9 @@ export const updateEvent = async (req: Request, res: Response) => {
     const resolvedIvUrl = resolveIvUrlFromBody(req.body);
     if (name) updateData.name = name;
     if (date) updateData.date = date;
+    // Optional; only touched when the form sends it (an empty value clears it),
+    // so clients that predate the field never wipe a saved time.
+    if (time !== undefined) updateData.time = normalizeEventTime(time) || null;
     if (location) updateData.location = location;
     if (description) updateData.description = description;
     if (rsvpMessage !== undefined) updateData.rsvpMessage = rsvpMessage;

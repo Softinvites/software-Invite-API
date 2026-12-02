@@ -59,6 +59,7 @@ export const option = {
 export const createEventSchema = Joi.object({
   name: Joi.string().required(),
   date: Joi.string().required(),
+  time: Joi.string().allow("").optional(),
   location: Joi.string().required(),
   description: Joi.string().required(),
   iv: Joi.string().base64().optional(),
@@ -79,6 +80,7 @@ export const createEventSchema = Joi.object({
 export const updateEventSchema = Joi.object({
   name: Joi.string().optional(),
   date: Joi.string().optional(),
+  time: Joi.string().allow("").optional(),
   location: Joi.string().optional(),
   description: Joi.string().optional(),
   iv: Joi.string().base64().optional(),

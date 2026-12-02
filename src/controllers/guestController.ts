@@ -1937,7 +1937,7 @@ export const sendGuestQrSms = async (req: Request, res: Response): Promise<void>
       res.status(400).json({ message: "Valid event ID is required" });
       return;
     }
-    const event: any = await Event.findById(eventId).select({ name: 1, date: 1, location: 1 }).lean();
+    const event: any = await Event.findById(eventId).select({ name: 1, date: 1, time: 1, location: 1 }).lean();
     if (!event) {
       res.status(404).json({ message: "Event not found" });
       return;
