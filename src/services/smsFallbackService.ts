@@ -36,9 +36,12 @@ export const sendSmsFallbackForWhatsApp = async (
   if (!original || original.smsFallbackAt || !original.phoneNumber) return;
 
   const event: any = await Event.findById(original.eventId)
-    .select({ name: 1, date: 1, time: 1, location: 1, smsFallbackEnabled: 1 })
+    .select({ name: 1, date: 1, time: 1, location: 1, smsFallbackDisabled: 1 })
     .lean();
-  if (!event?.smsFallbackEnabled) return;
+  // On for every event unless the host switched it off (smsFallbackDisabled).
+  // The older smsFallbackEnabled flag is stored false on every event, so it
+  // cannot tell "off" from "never chosen" and is no longer consulted.
+  if (!event || event.smsFallbackDisabled === true) return;
 
   // Claim it first so a second callback can never send a second SMS.
   const claimed = await WhatsAppMessage.findOneAndUpdate(
@@ -51,6 +54,7 @@ export const sendSmsFallbackForWhatsApp = async (
     let guestName = "";
     let link = "";
     let rsvpId: string | undefined;
+    let guestIdForSms: string | undefined;
     if (original.rsvpId) {
       const rsvp: any = await RSVP.findById(original.rsvpId).select({ guestName: 1 }).lean();
       if (rsvp) {
@@ -63,6 +67,7 @@ export const sendSmsFallbackForWhatsApp = async (
       const guest: any = await Guest.findById(original.guestId).select({ fullname: 1 }).lean();
       if (guest) {
         guestName = guest.fullname;
+        guestIdForSms = String(guest._id);
         link = qrLinkFor(String(guest._id), API_BASE);
       }
     }
@@ -88,6 +93,8 @@ export const sendSmsFallbackForWhatsApp = async (
       message,
       eventId: String(original.eventId),
       rsvpId,
+      guestId: guestIdForSms,
+      messageType: "whatsapp-fallback",
     });
     await WhatsAppMessage.updateOne(
       { _id: original._id },

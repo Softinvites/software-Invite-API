@@ -160,7 +160,7 @@ export const handleTwilioWhatsAppStatusCallback = async (
       reason,
     );
 
-    // SMS backup for events that switched it on (never blocks the callback).
+    // SMS backup unless the event switched it off (never blocks the callback).
     if (status === "undelivered" || status === "failed") {
       try {
         await sendSmsFallbackForWhatsApp(providerMessageId, errorCode);

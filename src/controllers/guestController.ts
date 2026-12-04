@@ -2006,7 +2006,13 @@ export const sendGuestQrSms = async (req: Request, res: Response): Promise<void>
       const results = await Promise.all(
         chunk.map((guest) =>
           smsService
-            .sendSms({ to: guest.phone, message: buildMessage(guest), eventId: String(eventId) })
+            .sendSms({
+              to: guest.phone,
+              message: buildMessage(guest),
+              eventId: String(eventId),
+              guestId: String(guest._id),
+              messageType: "qr-pass",
+            })
             .catch((error: any) => ({ success: false, error: error?.message || "SMS failed" })),
         ),
       );

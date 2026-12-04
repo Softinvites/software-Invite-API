@@ -6,6 +6,10 @@ type SendSmsInput = {
   message: string;
   eventId: string;
   rsvpId?: string;
+  /** Guest-page sends: which guest it was for (delivery report). */
+  guestId?: string;
+  /** e.g. "qr-pass", "whatsapp-fallback", "scheduled-reminder". */
+  messageType?: string;
 };
 
 /**
@@ -153,7 +157,7 @@ const sendViaTwilioSms = async (to: string, message: string) => {
 
 const smsService = {
   sendSms: async (input: SendSmsInput) => {
-    const { to, message, eventId, rsvpId } = input;
+    const { to, message, eventId, rsvpId, guestId, messageType } = input;
 
     const normalizedTo = normalizePhone(to || "");
     if (!normalizedTo) {
@@ -181,6 +185,8 @@ const smsService = {
       await SmsMessage.create({
         eventId,
         rsvpId: rsvpId || null,
+        guestId: guestId || null,
+        messageType: messageType || null,
         to: normalizedTo,
         status: "sent",
         providerMessageId,
@@ -196,6 +202,8 @@ const smsService = {
       await SmsMessage.create({
         eventId,
         rsvpId: rsvpId || null,
+        guestId: guestId || null,
+        messageType: messageType || null,
         to: normalizedTo,
         status: "failed",
         provider,

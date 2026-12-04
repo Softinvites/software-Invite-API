@@ -1291,6 +1291,7 @@ export const processPendingSchedules = async (
             ),
             eventId: String(event._id),
             rsvpId: String(rsvp._id),
+            messageType: `scheduled-${schedule.messageType || "message"}`,
           });
           if (smsResult.success) {
             sentCount += 1;

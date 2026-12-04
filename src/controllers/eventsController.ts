@@ -517,6 +517,7 @@ export const createEvent = async (
       emailSenderMode,
       emailSenderName,
       smsFallbackEnabled,
+      smsFallbackDisabled,
     } = req.body;
     const normalizedServicePackage =
       normalizeRsvpServicePackage(servicePackage);
@@ -569,6 +570,9 @@ export const createEvent = async (
       ...(rsvpBgColor !== undefined ? { rsvpBgColor } : {}),
       ...(rsvpAccentColor !== undefined ? { rsvpAccentColor } : {}),
       ...normalizeEmailSender(emailSenderMode, emailSenderName),
+      ...(parseBooleanField(smsFallbackDisabled) !== undefined
+        ? { smsFallbackDisabled: parseBooleanField(smsFallbackDisabled) }
+        : {}),
       ...(parseBooleanField(smsFallbackEnabled) !== undefined
         ? { smsFallbackEnabled: parseBooleanField(smsFallbackEnabled) }
         : {}),
@@ -730,6 +734,7 @@ export const updateEvent = async (req: Request, res: Response) => {
       emailSenderMode,
       emailSenderName,
       smsFallbackEnabled,
+      smsFallbackDisabled,
     } = req.body;
 
     if (!id) {
@@ -770,6 +775,9 @@ export const updateEvent = async (req: Request, res: Response) => {
           emailSenderName ?? existingEvent.emailSenderName,
         ),
       );
+    }
+    if (parseBooleanField(smsFallbackDisabled) !== undefined) {
+      updateData.smsFallbackDisabled = parseBooleanField(smsFallbackDisabled);
     }
     if (parseBooleanField(smsFallbackEnabled) !== undefined) {
       updateData.smsFallbackEnabled = parseBooleanField(smsFallbackEnabled);

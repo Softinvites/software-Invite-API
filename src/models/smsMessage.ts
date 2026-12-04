@@ -4,6 +4,8 @@ export interface SmsMessageDocument extends Document {
   _id: Types.ObjectId;
   eventId: Types.ObjectId;
   rsvpId?: Types.ObjectId;
+  guestId?: Types.ObjectId;
+  messageType?: string;
   to: string;
   status: "queued" | "sent" | "delivered" | "failed";
   providerMessageId?: string;
@@ -21,6 +23,8 @@ const SmsMessageSchema = new Schema<SmsMessageDocument>(
   {
     eventId: { type: Schema.Types.ObjectId, ref: "Event", required: true },
     rsvpId: { type: Schema.Types.ObjectId, ref: "RSVP", default: null },
+    guestId: { type: Schema.Types.ObjectId, ref: "Guest", default: null },
+    messageType: { type: String, default: null },
     to: { type: String, required: true },
     status: {
       type: String,

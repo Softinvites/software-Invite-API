@@ -1,9 +1,14 @@
 import axios from "axios";
+import { SmsMessage } from "../models/smsMessage.js";
 type SendSmsInput = {
   to: string;
   message: string;
   eventId: string;
   rsvpId?: string;
+  /** Guest-page sends: which guest it was for (delivery report). */
+  guestId?: string;
+  /** e.g. "qr-pass", "whatsapp-fallback", "scheduled-reminder". */
+  messageType?: string;
 };
 
 /**
@@ -147,9 +152,18 @@ const sendViaTwilioSms = async (to: string, message: string) => {
   return { message_id: response.data?.sid };
 };
 
+/** Saves the send for the delivery report; never blocks or fails the send. */
+const recordSms = async (doc: Record<string, any>) => {
+  try {
+    await SmsMessage.create({ ...doc, rsvpId: doc.rsvpId || null, guestId: doc.guestId || null, messageType: doc.messageType || null });
+  } catch (error: any) {
+    console.warn("[SMS] could not record send", error?.message || error);
+  }
+};
+
 const smsService = {
   sendSms: async (input: SendSmsInput) => {
-    const { to, message, eventId, rsvpId } = input;
+    const { to, message, eventId, rsvpId, guestId, messageType } = input;
 
     const normalizedTo = normalizePhone(to || "");
     if (!normalizedTo) {
@@ -176,10 +190,12 @@ const smsService = {
         result?.message_id || result?.messageId || result?.data?.message_id || "";
 
       console.log(`[SMS] ${provider} send success`, { to: normalizedTo, providerMessageId, eventId });
+      await recordSms({ eventId, rsvpId, guestId, messageType, to: normalizedTo, status: "sent", provider, providerMessageId, sentAt: new Date() });
       return { success: true, providerMessageId, provider };
     } catch (error: any) {
       const errMsg = error?.response?.data?.message || error?.message || "SMS send failed";
       console.error(`[SMS] ${provider} send failed`, { to: normalizedTo, eventId, error: errMsg });
+      await recordSms({ eventId, rsvpId, guestId, messageType, to: normalizedTo, status: "failed", provider, errorMessage: errMsg, failedAt: new Date() });
       return { success: false, error: errMsg, provider };
     }
   },

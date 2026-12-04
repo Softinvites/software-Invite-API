@@ -14,6 +14,8 @@ interface EventDocument extends Document {
   emailSenderMode?: "softinvites" | "event" | "custom";
   emailSenderName?: string;
   smsFallbackEnabled?: boolean;
+  /** SMS backup when WhatsApp fails is on unless this is true. */
+  smsFallbackDisabled?: boolean;
   rsvpFormSettings?: Record<string, any>;
   servicePackage?: "invitation-only" | "one-time-rsvp" | "standard-rsvp" | "full-rsvp";
   messageCycle?: number;
@@ -107,6 +109,7 @@ const EventSchema = new Schema(
     emailSenderName: { type: String, default: "", trim: true, maxlength: 70 },
     // Send an SMS to a guest when their WhatsApp message is not delivered.
     smsFallbackEnabled: { type: Boolean, default: false },
+    smsFallbackDisabled: { type: Boolean, default: false },
     rsvpFormSettings: { type: Schema.Types.Mixed, default: null },
     servicePackage: {
       type: String,
